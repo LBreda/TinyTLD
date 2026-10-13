@@ -26,6 +26,11 @@ use Illuminate\Support\Collection;
  * @property string|null $unicode_name
  * @property int $registrant_id
  * @property int|null $registrar_id
+ * @property int|null $catalog_zone_id
+ * @property string|null $catalog_member_id
+ * @property Carbon|null $catalog_removed_at
+ * @property int|null $zone_serial
+ * @property Carbon|null $zone_synced_at
  * @property Collection<int, DomainStatus>|null $statuses
  * @property string|null $auth_code
  * @property Carbon|null $registered_at
@@ -35,6 +40,7 @@ use Illuminate\Support\Collection;
  * @property-read Tld $tld
  * @property-read Contact $registrant
  * @property-read Registrar|null $registrar
+ * @property-read CatalogZone|null $catalogZone
  */
 #[Fillable([
     'tld_id', 'name', 'registrant_id', 'registrar_id', 'statuses',
@@ -53,6 +59,9 @@ class Domain extends Model
             'auth_code' => 'encrypted',
             'registered_at' => 'datetime',
             'expires_at' => 'datetime',
+            'catalog_removed_at' => 'datetime',
+            'zone_serial' => 'integer',
+            'zone_synced_at' => 'datetime',
         ];
     }
 
@@ -80,6 +89,16 @@ class Domain extends Model
     public function registrar(): BelongsTo
     {
         return $this->belongsTo(Registrar::class);
+    }
+
+    /**
+     * The catalog zone the domain is imported from, if any.
+     *
+     * @return BelongsTo<CatalogZone, $this>
+     */
+    public function catalogZone(): BelongsTo
+    {
+        return $this->belongsTo(CatalogZone::class);
     }
 
     /**
