@@ -3,12 +3,17 @@
 namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
+use App\Actions\Fortify\RedirectIfPasskeyOrTwoFactorAuthenticatable;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Http\Responses\PasskeyLoginResponse;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Laravel\Fortify\Contracts\RedirectsIfTwoFactorAuthenticatable;
 use Laravel\Fortify\Fortify;
 
 class FortifyServiceProvider extends ServiceProvider
@@ -18,7 +23,8 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(\Laravel\Passkeys\Contracts\PasskeyLoginResponse::class, PasskeyLoginResponse::class);
+        $this->app->bind(RedirectsIfTwoFactorAuthenticatable::class, RedirectIfPasskeyOrTwoFactorAuthenticatable::class);
     }
 
     /**
@@ -29,6 +35,9 @@ class FortifyServiceProvider extends ServiceProvider
         $this->configureActions();
         $this->configureViews();
         $this->configureRateLimiting();
+        Event::listen(Login::class, function () {
+            session()->forget('auth.passkey_user_id');
+        });
     }
 
     /**

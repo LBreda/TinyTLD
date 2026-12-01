@@ -1,5 +1,6 @@
 <?php
 
+use Flux\Flux;
 use Laravel\Fortify\Actions\ConfirmTwoFactorAuthentication;
 use Laravel\Fortify\Actions\EnableTwoFactorAuthentication;
 use Livewire\Attributes\Computed;
@@ -40,6 +41,7 @@ new class extends Component {
         $enableTwoFactorAuthentication(auth()->user());
 
         $this->loadSetupData();
+        Flux::modal('two-factor-setup-modal')->show();
     }
 
     /**
@@ -76,6 +78,7 @@ new class extends Component {
             return;
         }
 
+        Flux::modal('two-factor-setup-modal')->close();
         $this->closeModal();
         $this->dispatch('two-factor-enabled');
     }
@@ -91,6 +94,7 @@ new class extends Component {
 
         $this->setupComplete = true;
 
+        Flux::modal('two-factor-setup-modal')->close();
         $this->closeModal();
 
         $this->dispatch('two-factor-enabled');

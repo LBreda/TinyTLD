@@ -155,15 +155,6 @@ new #[Title('settings.security.title')] class extends Component {
         $this->twoFactorEnabled = true;
     }
 
-    /**
-     * Disable two-factor authentication for the user.
-     */
-    public function disable(DisableTwoFactorAuthentication $disableTwoFactorAuthentication): void
-    {
-        $disableTwoFactorAuthentication(auth()->user());
-
-        $this->twoFactorEnabled = false;
-    }
 }; ?>
 
 <section class="w-full">
@@ -219,31 +210,20 @@ new #[Title('settings.security.title')] class extends Component {
                                 {{ __('two_factor.enabled_description') }}
                             </flux:text>
 
-                            <div class="flex justify-start">
-                                <flux:button
-                                    variant="danger"
-                                    wire:click="disable"
-                                >
-                                    {{ __('two_factor.disable') }}
-                                </flux:button>
-                            </div>
-
                             <livewire:pages::settings.two-factor.recovery-codes :$requiresConfirmation />
                         </div>
                     @else
                         <div class="space-y-4">
                             <flux:text variant="subtle">
-                                {{ __('two_factor.disabled_description') }}
+                                {{ __('two_factor.required_description') }}
                             </flux:text>
 
-                            <flux:modal.trigger name="two-factor-setup-modal">
-                                <flux:button
-                                    variant="primary"
-                                    wire:click="$dispatch('start-two-factor-setup')"
-                                >
-                                    {{ __('two_factor.enable') }}
-                                </flux:button>
-                            </flux:modal.trigger>
+                            <flux:button
+                                variant="primary"
+                                wire:click="$dispatch('start-two-factor-setup')"
+                            >
+                                {{ __('two_factor.enable') }}
+                            </flux:button>
 
                             <livewire:pages::settings.two-factor-setup-modal :requires-confirmation="$requiresConfirmation" />
                         </div>
