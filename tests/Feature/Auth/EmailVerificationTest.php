@@ -32,7 +32,7 @@ class EmailVerificationTest extends TestCase
 
     public function test_unverified_users_are_redirected_to_the_email_verification_prompt(): void
     {
-        $user = User::factory()->unverified()->create();
+        $user = User::factory()->unverified()->withTwoFactor()->create();
 
         $response = $this->actingAs($user)->get(route('appearance.edit'));
 

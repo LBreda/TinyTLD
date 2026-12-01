@@ -42,6 +42,15 @@ class RequiredTwoFactorTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_invalid_challenge_user_id_is_rejected(): void
+    {
+        $user = User::factory()->withTwoFactor()->create();
+
+        $this->withSession(['login.id' => [$user->id]])
+            ->post(route('two-factor.login.store'), ['code' => '123456'])->assertForbidden();
+        $this->assertGuest();
+    }
+
     public function test_livewire_update_is_not_redirected_during_two_factor_onboarding(): void
     {
         $this->actingAs(User::factory()->create())
