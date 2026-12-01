@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Contracts\Auth\StatefulGuard;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Fortify;
@@ -31,7 +32,7 @@ class PasskeyTwoFactorController extends Controller
         return $user;
     }
 
-    public function options(Request $request, GenerateVerificationOptions $generate)
+    public function options(Request $request, GenerateVerificationOptions $generate): JsonResponse
     {
         $user = $this->challengedUser($request);
         $options = $generate($user);
@@ -44,7 +45,7 @@ class PasskeyTwoFactorController extends Controller
         return response()->json(['options' => WebAuthn::toBrowserArray($options)]);
     }
 
-    public function verify(Request $request, VerifyPasskey $verify)
+    public function verify(Request $request, VerifyPasskey $verify): JsonResponse
     {
         $stored = $request->session()->pull('passkey.two_factor');
         $user = $this->challengedUser($request);

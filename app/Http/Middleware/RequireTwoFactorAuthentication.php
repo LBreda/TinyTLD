@@ -15,7 +15,8 @@ class RequireTwoFactorAuthentication
         $user = $request->user();
 
         if ($request->routeIs('two-factor.login.store')) {
-            $challengedUser = User::find($request->session()->get('login.id'));
+            $id = $request->session()->get('login.id');
+            $challengedUser = is_int($id) || is_string($id) ? User::find($id) : null;
             abort_unless($challengedUser?->hasEnabledTwoFactorAuthentication(), 403);
         }
 
