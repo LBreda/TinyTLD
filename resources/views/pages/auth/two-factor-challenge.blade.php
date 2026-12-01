@@ -1,5 +1,22 @@
 <x-layouts::auth :title="__('two_factor.title')">
+    @php
+        $challengedUser = \App\Models\User::find(session('login.id'));
+        $hasTotp = $challengedUser?->hasEnabledTwoFactorAuthentication();
+        $hasPasskeys = \Laravel\Fortify\Features::canManagePasskeys() && $challengedUser?->passkeys()->exists();
+    @endphp
     <div class="flex flex-col gap-6">
+        @if ($hasPasskeys)
+            @if (! $hasTotp)
+                <x-auth-header :title="__('two_factor.title')" :description="__('two_factor.challenge.passkey_description')" />
+            @endif
+            <x-passkey-verify
+                options-route="passkey.two-factor.options"
+                submit-route="passkey.two-factor.verify"
+                :label="__('two_factor.challenge.use_passkey')"
+                :separator="$hasTotp ? __('two_factor.challenge.or_you_can') : null"
+            />
+        @endif
+        @if ($hasTotp)
         <div
             class="relative w-full h-auto"
             x-cloak
@@ -97,5 +114,6 @@
                 </div>
             </form>
         </div>
+        @endif
     </div>
 </x-layouts::auth>

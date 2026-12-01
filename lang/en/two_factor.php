@@ -7,6 +7,8 @@ return [
     'disable' => 'Disable 2FA',
     'enabled_description' => 'You will be prompted for a secure, random pin during login, which you can retrieve from the TOTP-supported application on your phone.',
     'disabled_description' => 'When you enable two-factor authentication, you will be prompted for a secure pin during login. This pin can be retrieved from a TOTP-supported application on your phone.',
+    'required_description' => 'Two-factor authentication is required when signing in with a password. Set it up to access your account.',
+    'passkey_setup_description' => 'Alternatively, register a passkey to use as your second factor.',
     'otp_code' => 'OTP Code',
     'setup' => [
         'enable_title' => 'Enable two-factor authentication',
@@ -26,6 +28,8 @@ return [
         'or_you_can' => 'or you can',
         'use_recovery_code' => 'login using a recovery code',
         'use_authentication_code' => 'login using an authentication code',
+        'use_passkey' => 'Verify with a passkey',
+        'passkey_description' => 'Use your registered passkey to finish signing in.',
     ],
 
     'recovery_codes' => [

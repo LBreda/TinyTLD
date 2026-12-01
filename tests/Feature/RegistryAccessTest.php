@@ -37,7 +37,7 @@ class RegistryAccessTest extends TestCase
 
     public function test_operator_only_lists_domains_of_their_registrar(): void
     {
-        $this->actingAs(User::factory()->operatorOf($this->acme)->create());
+        $this->actingAs(User::factory()->withTwoFactor()->operatorOf($this->acme)->create());
 
         $this->get(route('domains.index'))
             ->assertOk()
@@ -47,7 +47,7 @@ class RegistryAccessTest extends TestCase
 
     public function test_operator_can_view_own_domain_but_not_others(): void
     {
-        $this->actingAs(User::factory()->operatorOf($this->acme)->create());
+        $this->actingAs(User::factory()->withTwoFactor()->operatorOf($this->acme)->create());
 
         $this->get(route('domains.show', $this->acmeDomain))->assertOk();
         $this->get(route('domains.show', $this->otherDomain))->assertForbidden();
@@ -55,7 +55,7 @@ class RegistryAccessTest extends TestCase
 
     public function test_operator_cannot_edit_or_create_domains(): void
     {
-        $this->actingAs(User::factory()->operatorOf($this->acme)->create());
+        $this->actingAs(User::factory()->withTwoFactor()->operatorOf($this->acme)->create());
 
         $this->get(route('domains.edit', $this->acmeDomain))->assertForbidden();
         $this->get(route('domains.create'))->assertForbidden();
@@ -66,7 +66,7 @@ class RegistryAccessTest extends TestCase
         $tech = Contact::factory()->create();
         $this->acmeDomain->contacts()->attach($tech->id, ['role' => ContactRole::Tech->value]);
 
-        $this->actingAs(User::factory()->operatorOf($this->acme)->create());
+        $this->actingAs(User::factory()->withTwoFactor()->operatorOf($this->acme)->create());
 
         $this->get(route('contacts.index'))
             ->assertOk()
@@ -82,7 +82,7 @@ class RegistryAccessTest extends TestCase
 
     public function test_operator_can_update_own_registrar_profile_only(): void
     {
-        $operator = User::factory()->operatorOf($this->acme)->create();
+        $operator = User::factory()->withTwoFactor()->operatorOf($this->acme)->create();
         $this->actingAs($operator);
 
         $this->get(route('registrars.mine'))->assertRedirect(route('registrars.edit', $this->acme));
@@ -106,7 +106,7 @@ class RegistryAccessTest extends TestCase
 
     public function test_operator_cannot_reach_admin_pages(): void
     {
-        $this->actingAs(User::factory()->operatorOf($this->acme)->create());
+        $this->actingAs(User::factory()->withTwoFactor()->operatorOf($this->acme)->create());
 
         foreach (['tlds.index', 'nameservers.index', 'users.index', 'registrars.create'] as $route) {
             $this->get(route($route))->assertForbidden();
@@ -115,7 +115,7 @@ class RegistryAccessTest extends TestCase
 
     public function test_user_without_registrar_sees_nothing(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->withTwoFactor()->create());
 
         $this->get(route('domains.index'))->assertForbidden();
         $this->get(route('contacts.index'))->assertForbidden();
@@ -123,7 +123,7 @@ class RegistryAccessTest extends TestCase
 
     public function test_admin_sees_everything(): void
     {
-        $this->actingAs(User::factory()->admin()->create());
+        $this->actingAs(User::factory()->withTwoFactor()->admin()->create());
 
         $this->get(route('domains.index'))->assertOk()->assertSee('acme.test')->assertSee('other.test');
 
@@ -137,7 +137,7 @@ class RegistryAccessTest extends TestCase
 
     public function test_admin_can_create_domain_without_registrar(): void
     {
-        $this->actingAs(User::factory()->admin()->create());
+        $this->actingAs(User::factory()->withTwoFactor()->admin()->create());
 
         $registrant = Contact::factory()->create();
 
@@ -161,7 +161,7 @@ class RegistryAccessTest extends TestCase
 
     public function test_domain_form_searches_contacts_by_handle_or_name(): void
     {
-        $this->actingAs(User::factory()->admin()->create());
+        $this->actingAs(User::factory()->withTwoFactor()->admin()->create());
 
         $mario = Contact::factory()->create(['handle' => 'C-MARIO', 'name' => 'Mario Rossi', 'organization' => 'Rossi Srl']);
         $luigi = Contact::factory()->create(['handle' => 'C-LUIGI', 'name' => 'Luigi Verdi', 'organization' => null]);
@@ -179,7 +179,7 @@ class RegistryAccessTest extends TestCase
 
     public function test_admin_can_assign_domain_contacts_by_role(): void
     {
-        $this->actingAs(User::factory()->admin()->create());
+        $this->actingAs(User::factory()->withTwoFactor()->admin()->create());
 
         [$admin, $tech] = Contact::factory()->count(2)->create();
 
@@ -204,7 +204,7 @@ class RegistryAccessTest extends TestCase
 
     public function test_admin_can_assign_operator_to_registrar(): void
     {
-        $this->actingAs(User::factory()->admin()->create());
+        $this->actingAs(User::factory()->withTwoFactor()->admin()->create());
 
         Livewire::test('pages::users.form')
             ->set('name', 'Jane Operator')
@@ -223,7 +223,7 @@ class RegistryAccessTest extends TestCase
 
     public function test_deleting_registrar_keeps_domains_without_registrar(): void
     {
-        $this->actingAs(User::factory()->admin()->create());
+        $this->actingAs(User::factory()->withTwoFactor()->admin()->create());
 
         Livewire::test('pages::registrars.form', ['registrar' => $this->acme])->call('delete');
 

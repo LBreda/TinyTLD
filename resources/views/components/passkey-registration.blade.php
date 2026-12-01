@@ -1,3 +1,5 @@
+@props(['onboarding' => false])
+
 @assets
 @vite('resources/js/passkeys.js')
 @endassets
@@ -46,10 +48,14 @@
             this.error = null;
 
             try {
-                await window.Passkeys.register({ name: this.name });
+                await window.Passkeys.register({ name: this.name, @if ($onboarding) routes: { options: '{{ route('two-factor.passkey.options') }}', submit: '{{ route('two-factor.passkey.store') }}' }, @endif });
                 this.name = '';
                 this.showForm = false;
+                @if ($onboarding)
+                Livewire.navigate('{{ route('dashboard') }}');
+                @else
                 await $wire.loadPasskeys();
+                @endif
             } catch (e) {
                 if (e.constructor?.name !== 'UserCancelledError') {
                     this.error = e.message;
