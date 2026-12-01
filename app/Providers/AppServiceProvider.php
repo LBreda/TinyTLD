@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Dns\AxfrClient;
+use App\Dns\ZoneTransferClient;
 use App\Http\Middleware\RequireTwoFactorAuthentication;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -19,7 +21,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(ZoneTransferClient::class, AxfrClient::class);
     }
 
     /**

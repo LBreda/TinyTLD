@@ -18,7 +18,7 @@ trait LogsRegistryActivity
             ->logFillable()
             ->logOnlyDirty()
             ->dontLogEmptyChanges()
-            ->logExcept(['auth_code'])
+            ->logExcept(['auth_code', 'tsig_secret'])
             ->useLogName('registry');
     }
 }

@@ -6,6 +6,9 @@ can also manage their own SLDs and their associated registrant information.
 
 The TLD zone can be exported programmatically.
 
+SLDs can also be imported automatically from one or more [catalog zones](https://www.rfc-editor.org/rfc/rfc9432)
+via periodic zone transfers (AXFR, optionally TSIG-authenticated), keeping their NS, glue and DNSSEC (DS) data in sync.
+
 The system also provides a RDAP endpoint for querying the information about the registered SLDs.
 
 ## Requirements
@@ -74,3 +77,32 @@ To install and run TinyTLD directly on your server or local environment:
    chown -R www-data:www-data storage bootstrap/cache
    ```
    Point your web server (Apache/Nginx) `DocumentRoot` to the `public/` directory with URL rewriting enabled.
+
+7. Enable the scheduler (needed by the catalog zone import), e.g. with a cron entry:
+   ```
+   * * * * * cd /path/to/tinytld && php artisan schedule:run >> /dev/null 2>&1
+   ```
+
+## Importing zones from a catalog zone
+
+TinyTLD can act as a catalog consumer (RFC 9432, schema version 2). For every configured catalog zone it periodically:
+
+- transfers the catalog via AXFR (only when its SOA serial changed) and reads the member zones;
+- registers new members that are second-level domains of the configured TLD (existing domains not owned by another
+  catalog are adopted);
+- puts members removed from the catalog on `serverHold` (they leave the published zone) and lifts the hold if they
+  come back;
+- transfers each member zone whose SOA serial changed and updates its delegation: apex NS records, glue for in-zone
+  nameservers and DS records. DS records come from CDS, otherwise from CDNSKEY (RFC 7344/8078, including the
+  "delete" records), otherwise they are computed (SHA-256) from the zone's SEP DNSKEYs; an unsigned zone has no DS.
+
+Configure a catalog (the registrant contact and the optional registrar are used for the domains it creates):
+```bash
+php artisan tinytld:catalog:add catalog.invalid --tld=example --primary=192.0.2.53 --registrant=C-IMPORT \
+    [--registrar=REG-1] [--tsig-name=xfr-key --tsig-algorithm=hmac-sha256 --tsig-secret=BASE64] [--interval=3600]
+php artisan tinytld:catalog:list
+php artisan tinytld:catalog:sync [catalog.invalid] [--force]   # runs every minute via the scheduler
+php artisan tinytld:catalog:remove catalog.invalid             # keeps the domains, now manually managed
+```
+The primary must allow zone transfers of the catalog and of the member zones to TinyTLD. After a sync, regenerate the
+zone with `php artisan tinytld:zone`.
