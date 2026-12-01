@@ -7,6 +7,7 @@ use Spatie\Activitylog\Models\Activity;
 
 class DomainDashboardStatistics
 {
+    /** @return array{total: int, created: int, deleted: int} */
     public function get(): array
     {
         $now = now();
