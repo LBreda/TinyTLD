@@ -12,6 +12,10 @@ class RequireTwoFactorAuthentication
 {
     public function handle(Request $request, Closure $next): Response
     {
+        if (! config('fortify.two_factor_enabled')) {
+            return $next($request);
+        }
+
         $user = $request->user();
 
         if ($request->routeIs('two-factor.login.store')) {

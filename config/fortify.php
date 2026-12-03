@@ -160,19 +160,21 @@ return [
     |
     */
 
-    'features' => [
+    'two_factor_enabled' => env('TWO_FACTOR_ENABLED', true),
+
+    'features' => array_values(array_filter([
         // Self-registration is disabled: accounts are created by registry admins.
         // Features::registration(),
         Features::resetPasswords(),
         Features::emailVerification(),
-        Features::twoFactorAuthentication([
+        env('TWO_FACTOR_ENABLED', true) ? Features::twoFactorAuthentication([
             'confirm' => true,
             'confirmPassword' => true,
             // 'window' => 0
-        ]),
+        ]) : null,
         Features::passkeys([
             'confirmPassword' => true,
         ]),
-    ],
+    ])),
 
 ];

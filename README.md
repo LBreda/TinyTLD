@@ -16,6 +16,18 @@ The application is PHP-based. It requires php 8.4 or higher and composer. It als
 MariaDB, MySQL or PostgreSQL. It can use SQLite, but it is not recommended for production use. The application also requires a
 web server, such as Apache or Nginx.
 
+## Authentication
+
+Local login is available by default. To enable automatic OpenID Connect login, set
+`OIDC_ENABLED=true`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, and
+`OIDC_REDIRECT_URI` in `.env`. Register the exact HTTPS callback URL
+`https://your-host/oidc/callback` with the provider. The issuer and callback must use HTTPS.
+The provider must supply a verified email in the signed ID token; only an existing local
+account with that email can sign in. Use a trusted provider that verifies ownership of emails.
+Local password login remains available via its POST endpoint. Existing local second-factor
+challenges still apply to OIDC logins. Set `TWO_FACTOR_ENABLED=false` to disable 2FA;
+the default is `TWO_FACTOR_ENABLED=true`.
+
 ## Installation with Docker
 
 The easiest way to run TinyTLD is using Docker and Docker Compose with MariaDB:

@@ -15,6 +15,26 @@ class RequiredTwoFactorTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_disabling_two_factor_allows_password_login_even_with_existing_factors(): void
+    {
+        config()->set('fortify.two_factor_enabled', false);
+
+        $user = User::factory()->withTwoFactor()->create();
+        $user->passkeys()->create(['name' => 'Key', 'credential_id' => 'key', 'credential' => []]);
+
+        $this->post(route('login'), ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect(route('dashboard', absolute: false));
+        $this->assertAuthenticatedAs($user);
+        $this->get(route('dashboard'))->assertOk();
+    }
+
+    public function test_disabling_two_factor_does_not_require_onboarding(): void
+    {
+        config()->set('fortify.two_factor_enabled', false);
+
+        $this->actingAs(User::factory()->create())->get(route('dashboard'))->assertOk();
+    }
+
     public function test_passkey_onboarding_is_available_only_without_an_existing_factor(): void
     {
         $user = User::factory()->create();

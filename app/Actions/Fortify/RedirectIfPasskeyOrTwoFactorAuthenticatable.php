@@ -12,6 +12,10 @@ class RedirectIfPasskeyOrTwoFactorAuthenticatable extends RedirectIfTwoFactorAut
 {
     public function handle($request, $next)
     {
+        if (! config('fortify.two_factor_enabled')) {
+            return $next($request);
+        }
+
         $user = $this->validateCredentials($request);
         $request->session()->forget('passkey.two_factor');
 
